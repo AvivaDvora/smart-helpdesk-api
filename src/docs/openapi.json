@@ -1,0 +1,52 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Smart Helpdesk API",
+    "version": "1.0.0",
+    "description": "In-memory API for categories and support tickets"
+  },
+  "servers": [{ "url": "http://localhost:3000" }],
+  "paths": {
+    "/categories": {
+      "get": { "summary": "List categories", "responses": { "200": { "description": "Categories returned successfully" } } },
+      "post": {
+        "summary": "Create a category",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CreateCategory" } } } },
+        "responses": { "201": { "description": "Category created" }, "400": { "description": "Invalid category input" }, "409": { "description": "Category already exists" } }
+      }
+    },
+    "/tickets": {
+      "get": { "summary": "List tickets", "responses": { "200": { "description": "Tickets returned successfully" } } },
+      "post": {
+        "summary": "Create a ticket",
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CreateTicket" } } } },
+        "responses": { "201": { "description": "Ticket created" }, "400": { "description": "Invalid ticket input" }, "404": { "description": "Category not found" } }
+      }
+    },
+    "/tickets/{id}/status": {
+      "patch": {
+        "summary": "Update ticket status",
+        "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 1 } }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/UpdateTicketStatus" } } } },
+        "responses": { "200": { "description": "Status updated" }, "400": { "description": "Invalid status or ticket ID" }, "404": { "description": "Ticket not found" } }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CreateCategory": { "type": "object", "required": ["name"], "properties": { "name": { "type": "string", "minLength": 2, "maxLength": 50 } } },
+      "CreateTicket": {
+        "type": "object",
+        "required": ["title", "description", "categoryId", "priority"],
+        "properties": {
+          "title": { "type": "string", "minLength": 3, "maxLength": 100 },
+          "description": { "type": "string", "minLength": 10, "maxLength": 2000 },
+          "categoryId": { "type": "integer", "minimum": 1 },
+          "priority": { "type": "string", "enum": ["low", "medium", "high"] },
+          "reporterEmail": { "type": "string", "format": "email" }
+        }
+      },
+      "UpdateTicketStatus": { "type": "object", "required": ["status"], "properties": { "status": { "type": "string", "enum": ["open", "in_progress", "resolved"] } } }
+    }
+  }
+}
